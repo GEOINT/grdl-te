@@ -18,7 +18,7 @@ tags:
 
 steps:
   # ── Stage 1: Complex-domain speckle filter ─────────────────────────────
-  - processor: grdl.image_processing.filters.ComplexLeeFilter
+  - processor: grdl_sar.filters.ComplexLeeFilter
     version: "2.0.0"
     id: despeckle
     phase: global_processing
@@ -26,7 +26,7 @@ steps:
       kernel_size: 7
 
   # ── Stage 2a: Phase gradient analysis (fan-out from despeckled) ────────
-  - processor: grdl.image_processing.filters.PhaseGradientFilter
+  - processor: grdl_sar.filters.PhaseGradientFilter
     version: "1.0.0"
     id: grad_row
     depends_on: [despeckle]
@@ -35,7 +35,7 @@ steps:
       kernel_size: 5
       direction: row
 
-  - processor: grdl.image_processing.filters.PhaseGradientFilter
+  - processor: grdl_sar.filters.PhaseGradientFilter
     version: "1.0.0"
     id: grad_col
     depends_on: [despeckle]
@@ -44,7 +44,7 @@ steps:
       kernel_size: 5
       direction: col
 
-  - processor: grdl.image_processing.filters.PhaseGradientFilter
+  - processor: grdl_sar.filters.PhaseGradientFilter
     version: "1.0.0"
     id: grad_mag
     depends_on: [despeckle]
@@ -63,7 +63,7 @@ steps:
       floor_db: -60.0
 
   # ── Stage 3: Real-valued speckle filter on dB output ───────────────────
-  - processor: grdl.image_processing.filters.LeeFilter
+  - processor: grdl_sar.filters.LeeFilter
     version: "1.0.0"
     id: lee_real
     depends_on: [to_db]
@@ -124,7 +124,7 @@ steps:
       kernel_size: 5
 
   # ── Stage 3b: Polarimetric decomposition (requires dual-pol data) ─────
-  - processor: grdl.image_processing.decomposition.DualPolHAlpha
+  - processor: grdl_sar.decomposition.DualPolHAlpha
     version: "1.0.0"
     id: dual_pol_halpha
     depends_on: [despeckle]
@@ -133,7 +133,7 @@ steps:
     params: {}
 
   # ── Stage 3c: SAR sub-aperture processing (requires SICD metadata) ───
-  - processor: grdl.image_processing.sar.MultilookDecomposition
+  - processor: grdl_sar.subaperture.MultilookDecomposition
     version: "1.0.0"
     id: multilook_2x2
     depends_on: [despeckle]
@@ -143,7 +143,7 @@ steps:
       looks_rg: 2
       looks_az: 2
 
-  - processor: grdl.image_processing.sar.CSIProcessor
+  - processor: grdl_sar.subaperture.CSIProcessor
     version: "0.2.0"
     id: csi_rgb
     depends_on: [despeckle]
@@ -155,7 +155,7 @@ steps:
       normalize: true
 
   # ── Stage 4: CFAR detection on dB branch ──────────────────────────────
-  - processor: grdl.image_processing.detection.cfar.CACFARDetector
+  - processor: grdl_sar.detection.cfar.CACFARDetector
     version: "1.0.0"
     id: cfar_ca
     depends_on: [to_db]
@@ -165,7 +165,7 @@ steps:
       training_cells: 12
       pfa: 0.001
 
-  - processor: grdl.image_processing.detection.cfar.GOCFARDetector
+  - processor: grdl_sar.detection.cfar.GOCFARDetector
     version: "1.0.0"
     id: cfar_go
     depends_on: [to_db]
@@ -175,7 +175,7 @@ steps:
       training_cells: 12
       pfa: 0.001
 
-  - processor: grdl.image_processing.detection.cfar.SOCFARDetector
+  - processor: grdl_sar.detection.cfar.SOCFARDetector
     version: "1.0.0"
     id: cfar_so
     depends_on: [to_db]
@@ -185,7 +185,7 @@ steps:
       training_cells: 12
       pfa: 0.001
 
-  - processor: grdl.image_processing.detection.cfar.OSCFARDetector
+  - processor: grdl_sar.detection.cfar.OSCFARDetector
     version: "1.0.0"
     id: cfar_os
     depends_on: [to_db]
@@ -205,8 +205,8 @@ steps:
       plow: 2.0
       phigh: 98.0
 
-  # ── Stage 6: Ortho pipeline (requires reader + geolocation context) ───
-  - processor: grdl.image_processing.ortho.OrthoPipeline
+  # ── Stage 6: Orthorectifier (requires geolocation + output_grid context) ─
+  - processor: grdl.image_processing.ortho.Orthorectifier
     version: "1.0.0"
     id: ortho_pipeline
     depends_on: [percentile_stretch]
@@ -216,14 +216,14 @@ steps:
       interpolation: bilinear
 
   # ── Image Formation branch (CPHD input, conditional) ─────────────────
-  - processor: grdl.image_processing.sar.image_formation.CollectionGeometry
+  - processor: grdl_sar.image_formation.CollectionGeometry
     version: "1.0.0"
     id: collection_geometry
     condition: "input_format == 'CPHD'"
     phase: global_processing
     params: {}
 
-  - processor: grdl.image_processing.sar.image_formation.PolarGrid
+  - processor: grdl_sar.image_formation.PolarGrid
     version: "1.0.0"
     id: polar_grid
     depends_on: [collection_geometry]
@@ -231,7 +231,7 @@ steps:
     phase: global_processing
     params: {}
 
-  - processor: grdl.image_processing.sar.image_formation.PolarFormatAlgorithm
+  - processor: grdl_sar.image_formation.PolarFormatAlgorithm
     version: "1.0.0"
     id: pfa_form
     depends_on: [polar_grid]
@@ -239,7 +239,7 @@ steps:
     phase: global_processing
     params: {}
 
-  - processor: grdl.image_processing.sar.image_formation.RangeDopplerAlgorithm
+  - processor: grdl_sar.image_formation.RangeDopplerAlgorithm
     version: "1.0.0"
     id: rda_form
     depends_on: [collection_geometry]
@@ -247,7 +247,7 @@ steps:
     phase: global_processing
     params: {}
 
-  - processor: grdl.image_processing.sar.image_formation.StripmapPFA
+  - processor: grdl_sar.image_formation.StripmapPFA
     version: "1.0.0"
     id: stripmap_pfa
     depends_on: [polar_grid]
@@ -256,7 +256,7 @@ steps:
     params:
       n_subapertures: 4
 
-  - processor: grdl.image_processing.sar.image_formation.FastBackProjection
+  - processor: grdl_sar.image_formation.FastBackProjection
     version: "1.0.0"
     id: ffbp
     depends_on: [collection_geometry]
@@ -265,7 +265,7 @@ steps:
     params:
       n_subapertures: 4
 
-  - processor: grdl.image_processing.sar.image_formation.SubaperturePartitioner
+  - processor: grdl_sar.image_formation.SubaperturePartitioner
     version: "1.0.0"
     id: subaperture_partition
     depends_on: [collection_geometry]

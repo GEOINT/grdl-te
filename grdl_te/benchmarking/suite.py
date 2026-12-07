@@ -1812,12 +1812,12 @@ def run_ortho_benchmarks(
     except Exception as exc:
         print(f"  SKIP  Orthorectification benchmarks ({exc})")
 
-    # --- OrthoPipeline (builder-pattern benchmark) ---
+    # --- OrthoBuilder (builder-pattern benchmark) ---
     try:
         from rasterio.transform import Affine as RioAffine
 
         from grdl.geolocation import AffineGeolocation
-        from grdl.image_processing.ortho import OrthoPipeline
+        from grdl.image_processing.ortho import OrthoBuilder
 
         kw_ortho = dict(store=store, iterations=iterations, warmup=warmup,
                         tags=tags, module=mod)
@@ -1830,20 +1830,20 @@ def run_ortho_benchmarks(
         )
 
         pipeline = (
-            OrthoPipeline()
+            OrthoBuilder()
             .with_source_array(real_img)
             .with_geolocation(geo)
             .with_resolution(0.00054, 0.00054)
             .with_interpolation('bilinear')
         )
 
-        r = _bench(f"OrthoPipeline.run.{sz}", pipeline.run,
+        r = _bench(f"OrthoBuilder.run.{sz}", pipeline.run,
                     version="1.0.0", **kw_ortho)
         if r:
             results.append(r)
 
     except (ImportError, Exception) as exc:
-        print(f"  SKIP  OrthoPipeline benchmarks ({exc})")
+        print(f"  SKIP  OrthoBuilder benchmarks ({exc})")
 
     # --- compute_output_resolution (requires SICD data) ---
     _data_dir = Path(__file__).resolve().parent.parent.parent / "data"
