@@ -1,0 +1,40 @@
+{
+  "$schema": "https://auragrid.io/schemas/app.manifest.schema.json",
+  "appId": "grdl-te",
+  "name": "GRDL-TE - Test & Evaluation Benchmark Suite",
+  "version": "0.5.0",
+  "description": "Test & Evaluation benchmark and verification suite for GRDL components",
+  "services": [
+    {
+      "masId": "grdl-te-runner",
+      "displayName": "GRDL-TE Benchmark & Evaluation Runner",
+      "mode": "LocalOnly",
+      "runtime": "Python",
+      "pythonConfig": {
+        "scriptPath": "src/grdl_te/__init__.py",
+        "pythonExecutable": "python",
+        "arguments": "-m pytest",
+        "managedVenv": "grdl-suite",
+        "managedVenvName": "grdl-suite"
+      }
+    }
+  ],
+  "guiEntryPoints": [
+    {
+      "name": "grdl-te",
+      "context": "Python",
+      "entryCommand": "python -m pytest",
+      "description": "Run GRDL-TE Benchmark & Evaluation Suite"
+    }
+  ],
+  "distribution": {
+    "channels": ["stable"],
+    "entrypointCommand": "python -m pytest",
+    "managedVenvName": "grdl-suite",
+    "compatibleMvenvs": ["grdl-suite"],
+    "mvenvVersion": "1.0.0",
+    "createDesktopShortcut": false,
+    "createLaunchers": true,
+    "tags": ["geoint", "grdl", "grdl-te", "benchmarks", "evaluation"]
+  }
+}
